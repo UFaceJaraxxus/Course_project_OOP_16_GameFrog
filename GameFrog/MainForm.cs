@@ -35,9 +35,10 @@
 
         private void Swap(PictureBox clickedPicture)
         {
+            int maxDistance = 2;
             var distance = Math.Abs(clickedPicture.Location.X - emptyPictureBox.Location.X) / emptyPictureBox.Size.Width;
 
-            if (distance > 2)
+            if (distance > maxDistance)
             {
                 MessageBox.Show("Так нельзя!");
             }
@@ -52,31 +53,12 @@
 
         private void EndOfGame()
         {
-            int leftCount = 0;
-
-            foreach (var leftFrog in _leftFrogs)
-            {
-                if (leftFrog.Location.X == 550 || leftFrog.Location.X == 660 || leftFrog.Location.X == 770 || leftFrog.Location.X == 880)
-                {
-                    leftCount++;
-                }
-            }
-
-            int rightCount = 0;
-
-            foreach (var rightFrog in _rightFrogs)
-            {
-                if (rightFrog.Location.X == 0 || rightFrog.Location.X == 110 || rightFrog.Location.X == 220 || rightFrog.Location.X == 330)
-                {
-                    rightCount++;
-                }
-            }
-
-            if (leftCount == 4 && rightCount == 4)
+            if (GameWin())
             {
                 string resultText;
+                int minRequiredMoves = 24;
 
-                if (_moveCount == 24)
+                if (_moveCount == minRequiredMoves)
                 {
                     resultText = $"Поздравляю! Вы прошли игру за минимальное количество шагов (количество шагов: {_moveCount})";
                 }
@@ -89,6 +71,33 @@
                 endForm.Show();
                 this.Hide();
             }
+        }
+
+        private bool GameWin()
+        {
+            int[] leftTargets = { 550, 660, 770, 880 };
+            int[] rightTargets = { 0, 110, 220, 330 };
+
+            return CheckFrogs(_leftFrogs, leftTargets) && CheckFrogs(_rightFrogs, rightTargets);
+        }
+
+        private bool CheckFrogs(List<PictureBox> frogs, int[] targetPositions)
+        {
+            int check = 0;
+
+            foreach (var frog in frogs)
+            {
+                for (int i = 0; i < targetPositions.Length; i++)
+                {
+                    if (frog.Location.X == targetPositions[i])
+                    {
+                        check++;
+                        break;
+                    }
+                }
+            }
+
+            return check == targetPositions.Length;
         }
     }
 }
